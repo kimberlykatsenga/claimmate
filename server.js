@@ -45,6 +45,42 @@ function updateGraph(caseFile) {
 }
 
 app.use(express.json({ limit: '1mb' }));
+
+// ---------- Rate limits: protect the Gemini key from spam ----------
+// Every visitor (counted by internet address, "IP") gets a fair number of actions per hour,
+// and the whole app has a daily total. Only POST requests count: they are the ones that
+// start AI work (new claim, photo reading, running the agents). Viewing pages is never limited.
+app.set('trust proxy', 1); // on Render, read the visitor's real address, not Render's
+const PER_VISITOR_PER_HOUR = Number(process.env.LIMIT_PER_HOUR) || 60;  // about 4 full claims an hour
+const WHOLE_APP_PER_DAY = Number(process.env.LIMIT_PER_DAY) || 600;     // about 40 full claims a day
+const visitorCounts = new Map();
+let appCount = 0;
+let appDay = new Date().toDateString();
+app.use('/api', (req, res, next) => {
+  if (req.method !== 'POST') return next();
+  const now = Date.now();
+  const today = new Date().toDateString();
+  if (today !== appDay) { appDay = today; appCount = 0; }
+  if (appCount >= WHOLE_APP_PER_DAY) {
+    return res.status(429).json({ error: 'ClaimMate has reached its demo limit for today. Please try again tomorrow.' });
+  }
+  const ip = req.ip || 'unknown';
+  let entry = visitorCounts.get(ip);
+  if (!entry || now - entry.start > 60 * 60 * 1000) entry = { start: now, count: 0 };
+  if (entry.count >= PER_VISITOR_PER_HOUR) {
+    const minutes = Math.ceil((entry.start + 60 * 60 * 1000 - now) / 60000);
+    return res.status(429).json({ error: `Too many requests from your connection. Please try again in ${minutes} minutes.` });
+  }
+  entry.count += 1;
+  visitorCounts.set(ip, entry);
+  appCount += 1;
+  next();
+});
+// Forget old visitors every 10 minutes so memory stays small.
+setInterval(() => {
+  const cutoff = Date.now() - 60 * 60 * 1000;
+  for (const [ip, entry] of visitorCounts) if (entry.start < cutoff) visitorCounts.delete(ip);
+}, 10 * 60 * 1000).unref();
 app.get('/', (_req, res) => res.sendFile(path.resolve('public/index.html')));
 app.use(express.static(path.resolve('public')));
 
