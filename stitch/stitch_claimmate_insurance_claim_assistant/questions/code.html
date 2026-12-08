@@ -1,0 +1,293 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClaimMate — Questions</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#D2FA00',
+        'on-success': '#092742',
+        'success-container': '#133B5E',
+        'on-success-container': '#D2FA00',
+        'warning': '#FF8A3D',
+        'on-warning': '#092742',
+        'warning-container': '#FF8A3D',
+        'on-warning-container': '#092742',
+        'light-primary': '#1B365D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#D6E3FF',
+        'light-on-primary-container': '#001B3D',
+        'light-secondary': '#465F88',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#ECF0FF',
+        'light-on-secondary-container': '#143057',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFEBEB',
+        'light-on-error-container': '#93000A',
+        'light-background': '#FFFFFF',
+        'light-on-background': '#1A1B1E',
+        'light-surface': '#FFFFFF',
+        'light-on-surface': '#1A1B1E',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F7FA',
+        'light-surface-container': '#EBEEF4',
+        'light-surface-container-high': '#E2E6EE',
+        'light-on-surface-variant': '#44474E',
+        'light-outline': '#74777F',
+        'light-outline-variant': '#C4C6CF',
+        'dark-primary': '#D2FA00',
+        'dark-on-primary': '#092742',
+        'dark-primary-container': '#133B5E',
+        'dark-on-primary-container': '#FEFFFA',
+        'dark-secondary': '#D2FA00',
+        'dark-on-secondary': '#092742',
+        'dark-secondary-container': '#163D61',
+        'dark-on-secondary-container': '#FEFFFA',
+        'dark-error': '#FF4D5E',
+        'dark-on-error': '#282928',
+        'dark-error-container': '#FF4D5E',
+        'dark-on-error-container': '#282928',
+        'dark-background': '#092742',
+        'dark-on-background': '#FEFFFA',
+        'dark-surface': '#092742',
+        'dark-on-surface': '#FEFFFA',
+        'dark-surface-container-lowest': '#061B2E',
+        'dark-surface-container-low': '#0F3150',
+        'dark-surface-container': '#163D61',
+        'dark-surface-container-high': '#1E4B73',
+        'dark-on-surface-variant': '#FEFFFA',
+        'dark-outline': '#748FA9',
+        'dark-outline-variant': '#2B5175',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Alata"', 'sans-serif'],
+        'headline': ['"Alata"', 'sans-serif'],
+        'title': ['"Lato"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '400' }],
+        'headline-lg': ['26px', { lineHeight: '32px', letterSpacing: '0px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '700' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0.25px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .navy-glow-bg { background: radial-gradient(circle at 50% 18%, rgba(210, 250, 0, 0.06) 0%, rgba(9, 39, 66, 0) 60%), #092742; }
+    .glass-surface { box-shadow: inset 0 1px 0 0 rgba(254, 255, 250, 0.18); }
+    .glass-btn-primary { box-shadow: inset 0 1px 0 0 rgba(254, 255, 250, 0.35), 0 0 24px rgba(210, 250, 0, 0.32); }
+  </style>
+</head>
+<body class="bg-dark-background text-dark-on-background font-body antialiased">
+  <div class="min-h-[884px] w-full max-w-md mx-auto navy-glow-bg flex flex-col justify-between px-page-margin py-gutter-xl" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <div class="flex flex-col gap-gutter-xl">
+      <header class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center justify-between">
+          <!-- COMPONENT: button-icon -->
+          <button id="back-btn" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Go back" onclick="prevStep()" class="inline-flex items-center justify-center w-11 h-11 rounded-full bg-dark-on-surface/10 backdrop-blur-md border border-dark-on-surface/20 glass-surface text-dark-on-surface transition-colors duration-state-change ease-state-change hover:bg-dark-on-surface/15">
+            <span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span>
+          </button>
+          <span id="step-counter" data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant tabular-nums">Question 1 of 5</span>
+          <div class="w-11"></div>
+        </div>
+
+        <div class="w-full h-2 rounded-full bg-dark-on-surface/15 overflow-hidden">
+          <div id="progress-fill" class="w-1/5 h-full bg-dark-primary rounded-full transition-colors duration-state-change"></div>
+        </div>
+      </header>
+
+      <main class="flex flex-col gap-gutter-xl pt-gutter-lg">
+        <section id="step-yes-no" class="flex flex-col gap-gutter-xl">
+          <div class="flex flex-col gap-gutter-sm">
+            <h1 id="question-title" data-component-id="typography-headline" data-component-type="typography" data-component-variant="headline" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface text-balance">Is anyone hurt?</h1>
+            <p id="question-helper" data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant text-pretty">
+              If anyone is injured, call emergency services first before continuing.
+            </p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-md">
+            <!-- COMPONENT: card-interactive -->
+            <button data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" type="button" onclick="answerYesNo(&#39;Yes&#39;)" class="w-full inline-flex items-center justify-between min-h-14 px-gutter-xl py-gutter-lg rounded-lg bg-dark-on-surface/10 backdrop-blur-md border border-dark-on-surface/20 glass-surface text-dark-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-on-surface/15">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg">Yes</span>
+              <span class="material-symbols-outlined text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </button>
+
+            <!-- COMPONENT: card-interactive -->
+            <button data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" type="button" onclick="answerYesNo(&#39;No&#39;)" class="w-full inline-flex items-center justify-between min-h-14 px-gutter-xl py-gutter-lg rounded-lg bg-dark-on-surface/10 backdrop-blur-md border border-dark-on-surface/20 glass-surface text-dark-on-surface font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-dark-on-surface/15">
+              <span data-design-text-token="title-lg" class="font-title text-title-lg">No</span>
+              <span class="material-symbols-outlined text-dark-on-surface-variant" aria-hidden="true">chevron_right</span>
+            </button>
+          </div>
+        </section>
+
+        <section id="step-details" class="hidden flex flex-col gap-gutter-lg">
+          <div class="flex flex-col gap-gutter-sm">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-dark-on-surface">Tell us where and when</h1>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-dark-on-surface-variant">Keep it short and clear in your own words.</p>
+          </div>
+
+          <div class="flex flex-col gap-gutter-lg">
+            <!-- COMPONENT: input-field-icon -->
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="w-full flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Place</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-gutter-lg text-dark-on-surface-variant pointer-events-none" aria-hidden="true">location_on</span>
+                <input type="text" value="Samora Machel Ave &amp; 2nd St, Harare" class="w-full min-h-12 pl-12 pr-gutter-lg py-gutter-md rounded-lg bg-dark-on-surface/10 backdrop-blur-md border border-dark-on-surface/20 glass-surface text-body-lg text-dark-on-surface focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+              </div>
+            </label>
+
+            <!-- COMPONENT: input-field-icon -->
+            <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="w-full flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">Time</span>
+              <div class="relative flex items-center">
+                <span class="material-symbols-outlined absolute left-gutter-lg text-dark-on-surface-variant pointer-events-none" aria-hidden="true">schedule</span>
+                <input type="text" value="Today, 2:15 PM" class="w-full min-h-12 pl-12 pr-gutter-lg py-gutter-md rounded-lg bg-dark-on-surface/10 backdrop-blur-md border border-dark-on-surface/20 glass-surface text-body-lg text-dark-on-surface focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">
+              </div>
+            </label>
+
+            <!-- COMPONENT: input-field-text -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="w-full flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-dark-on-surface-variant">What happened?</span>
+              <textarea rows="4" placeholder="Describe what happened..." class="w-full px-gutter-lg py-gutter-md rounded-lg bg-dark-on-surface/10 backdrop-blur-md border border-dark-on-surface/20 glass-surface text-body-lg text-dark-on-surface placeholder:text-dark-on-surface-variant focus:border-dark-primary focus:ring-1 focus:ring-dark-primary">I stopped at the red traffic light on Samora Machel Ave and the car behind hit my rear bumper.</textarea>
+            </label>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <footer class="flex flex-col gap-gutter-md pt-gutter-xl">
+      <p id="legal-note" data-design-text-token="body-md" class="font-body text-body-md text-dark-on-surface-variant text-center">
+        General guidance, not legal advice.
+      </p>
+      <a id="continue-details-btn" href="../at-the-scene/AtTheScene.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="hidden w-full inline-flex items-center justify-center gap-gutter-sm min-h-14 px-gutter-xl py-gutter-md rounded-lg bg-dark-primary glass-btn-primary text-dark-on-primary font-label text-label-lg transition-colors duration-state-change ease-state-change hover:opacity-90">
+        <span data-design-text-token="label-lg">See next steps</span>
+      </a>
+    </footer>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        title: "Is anyone hurt?",
+        helper: "If anyone is injured, call emergency services first before continuing."
+      },
+      {
+        title: "Are the cars still where they stopped?",
+        helper: "Only move your car if it is blocking traffic or unsafe to stay."
+      },
+      {
+        title: "Have you called the police?",
+        helper: "You will need a Zimbabwe Republic Police report number for most claims."
+      },
+      {
+        title: "Is the other driver still here?",
+        helper: "Stay calm and keep a safe distance while exchanging details."
+      }
+    ];
+    let currentStep = 0;
+
+    function renderStep() {
+      const counter = document.getElementById("step-counter");
+      const progress = document.getElementById("progress-fill");
+      const yesNoSection = document.getElementById("step-yes-no");
+      const detailsSection = document.getElementById("step-details");
+      const legalNote = document.getElementById("legal-note");
+      const continueBtn = document.getElementById("continue-details-btn");
+
+      counter.textContent = "Question " + (currentStep + 1) + " of 5";
+      const widths = ["w-1/5", "w-2/5", "w-3/5", "w-4/5", "w-full"];
+      progress.className = widths[currentStep] + " h-full bg-dark-primary rounded-full transition-colors duration-state-change";
+
+      if (currentStep < 4) {
+        yesNoSection.classList.remove("hidden");
+        detailsSection.classList.add("hidden");
+        continueBtn.classList.add("hidden");
+        document.getElementById("question-title").textContent = questions[currentStep].title;
+        document.getElementById("question-helper").textContent = questions[currentStep].helper;
+        if (currentStep === 0) {
+          legalNote.classList.remove("hidden");
+        } else {
+          legalNote.classList.add("hidden");
+        }
+      } else {
+        yesNoSection.classList.add("hidden");
+        detailsSection.classList.remove("hidden");
+        continueBtn.classList.remove("hidden");
+        legalNote.classList.add("hidden");
+      }
+    }
+
+    function answerYesNo() {
+      if (currentStep < 4) {
+        currentStep += 1;
+        renderStep();
+      }
+    }
+
+    function prevStep() {
+      if (currentStep > 0) {
+        currentStep -= 1;
+        renderStep();
+      } else {
+        window.location.href = "../home-dashboard/HomeDashboard.html";
+      }
+    }
+  </script>
+
+
+</body></html>

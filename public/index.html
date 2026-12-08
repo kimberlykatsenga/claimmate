@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ClaimMate</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Cpath d=%22M32 7L12 15v15c0 13.5 8.5 24.5 20 27 11.5-2.5 20-13.5 20-27V15L32 7z%22 fill=%22%23092742%22 stroke=%22%23D2FA00%22 stroke-width=%224%22/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/tailwind.css">
+  <link href="https://fonts.googleapis.com/css2?family=Alata&amp;family=Lato:wght@400;700&amp;family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .navy-glow-bg { background: radial-gradient(circle at 50% 18%, rgba(210, 250, 0, 0.06) 0%, rgba(9, 39, 66, 0) 60%), #092742; }
+    .glass-btn-primary { box-shadow: inset 0 1px 0 0 rgba(254, 255, 250, 0.35), 0 0 24px rgba(210, 250, 0, 0.32); }
+    .glass { background: rgba(254,255,250,.10); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid rgba(254,255,250,.20); box-shadow: inset 0 1px 0 0 rgba(254,255,250,.18); }
+    .glass-hover:hover { background: rgba(254,255,250,.15); }
+    .btn-primary { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 12px 24px; border-radius: 16px; background: #D2FA00; color: #092742; font-family: Lato, sans-serif; font-weight: 700; font-size: 16px; box-shadow: inset 0 1px 0 0 rgba(254,255,250,.35), 0 0 24px rgba(210,250,0,.32); }
+    .btn-primary:hover { opacity: .9; }
+    .btn-primary[disabled] { opacity: .45; cursor: not-allowed; box-shadow: none; }
+    .btn-secondary { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 12px 24px; border-radius: 16px; background: rgba(254,255,250,.10); border: 1px solid rgba(254,255,250,.25); color: #FEFFFA; font-weight: 700; backdrop-filter: blur(12px); }
+    .btn-secondary:hover { background: rgba(254,255,250,.16); }
+    .btn-secondary[disabled] { opacity: .45; cursor: not-allowed; }
+    .btn-small { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 6px 14px; border-radius: 12px; background: rgba(254,255,250,.10); border: 1px solid rgba(254,255,250,.25); color: #FEFFFA; font-weight: 700; font-size: 13px; }
+    .btn-small:hover { background: rgba(254,255,250,.16); }
+    .tow-card { padding: 20px; border-radius: 16px; background: rgba(255,138,61,.14); border: 1px solid rgba(255,138,61,.55); display: flex; flex-direction: column; gap: 12px; }
+    .tow-reminder { padding: 14px 16px; border-radius: 16px; background: #FF8A3D; color: #092742; display: flex; flex-direction: column; gap: 10px; }
+    .tow-reminder .row { display: flex; gap: 8px; }
+    .tow-reminder .row > * { flex: 1; min-height: 44px; border-radius: 12px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .tow-reminder .call { background: #092742; color: #FEFFFA; }
+    .tow-reminder .done { background: rgba(9,39,66,.12); border: 1px solid rgba(9,39,66,.4); color: #092742; }
+    .demo-tag { display: inline-block; padding: 2px 8px; border-radius: 9999px; background: rgba(254,255,250,.15); font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+    .link-btn { background: none; border: 0; color: #FEFFFA; opacity: .8; text-decoration: underline; font-size: 14px; padding: 4px; }
+    .btn-emergency { width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 56px; padding: 12px 24px; border-radius: 16px; background: #FF4D5E; color: #fff; font-weight: 700; font-size: 16px; }
+    .choice, .option { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 16px 24px; border-radius: 16px; text-align: left; background: rgba(254,255,250,.10); border: 1px solid rgba(254,255,250,.20); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 0 rgba(254,255,250,.18); }
+    .choice:hover, .option:hover { background: rgba(254,255,250,.15); }
+    .option.selected { border-color: rgba(210,250,0,.6); background: rgba(254,255,250,.15); box-shadow: 0 0 18px rgba(210,250,0,.18); }
+    .option.selected .material-symbols-outlined { color: #D2FA00; font-variation-settings: 'FILL' 1; }
+    .field { width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 14px; background: rgba(254,255,250,.10); border: 1px solid rgba(254,255,250,.20); color: #FEFFFA; font-size: 15px; color-scheme: dark; }
+    .field::placeholder { color: rgba(254,255,250,.5); }
+    .field:focus { outline: none; border-color: #D2FA00; box-shadow: 0 0 0 1px #D2FA00; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .steps i { height: 6px; border-radius: 9999px; background: rgba(254,255,250,.15); }
+    .steps[data-step="1"] i:nth-child(1), .steps[data-step="2"] i:nth-child(-n+2), .steps[data-step="3"] i:nth-child(-n+3), .steps[data-step="4"] i { background: #D2FA00; }
+    .drop { border: 2px dashed rgba(254,255,250,.28); border-radius: 20px; padding: 28px 20px; text-align: center; background: rgba(254,255,250,.06); transition: border-color .15s, background .15s; }
+    .drop.over { border-color: #D2FA00; background: rgba(210,250,0,.08); }
+    .thumb { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: rgba(254,255,250,.08); border: 1px solid rgba(254,255,250,.18); }
+    .thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .thumb .tag { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 3px 8px; border-radius: 9999px; font-size: 11px; font-weight: 700; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: rgba(9,39,66,.85); color: #FEFFFA; }
+    .thumb .tag.read { background: #D2FA00; color: #092742; }
+    .thumb .tag.unclear, .thumb .tag.error { background: #FF8A3D; color: #092742; }
+    .thumb .num { position: absolute; top: 6px; left: 6px; width: 22px; height: 22px; border-radius: 9999px; background: rgba(9,39,66,.85); color: #FEFFFA; font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+    .graph-box { width: 100%; aspect-ratio: 1 / 1; border-radius: 14px; background: rgba(6,27,46,.55); border: 1px solid rgba(254,255,250,.12); overflow: hidden; }
+    .graph-box svg { width: 100%; height: 100%; display: block; }
+    .graph-box text { font-family: Lato, sans-serif; fill: #FEFFFA; font-size: 10px; }
+    .graph-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; font-size: 12px; color: rgba(254,255,250,.75); }
+    .graph-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .graph-legend i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .agent-chip { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 4px; border-radius: 14px; background: rgba(254,255,250,.06); border: 1px solid rgba(254,255,250,.14); font-size: 11px; font-weight: 700; text-align: center; color: rgba(254,255,250,.6); }
+    .agent-chip .material-symbols-outlined { font-size: 22px; }
+    .agent-chip.working { border-color: #D2FA00; color: #FEFFFA; box-shadow: 0 0 16px rgba(210,250,0,.25); }
+    .agent-chip.working .material-symbols-outlined { color: #D2FA00; animation: pulse 1s ease-in-out infinite; }
+    .agent-chip.done { color: #FEFFFA; }
+    .agent-chip.done .material-symbols-outlined { color: #D2FA00; font-variation-settings: 'FILL' 1; }
+    @keyframes pulse { 50% { opacity: .35; } }
+    .feed-item { display: flex; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(254,255,250,.07); border: 1px solid rgba(254,255,250,.12); animation: screen-in .25s ease-out; }
+    .feed-item.warn { border-color: rgba(255,138,61,.6); }
+    .feed-item.error { border-color: #FF4D5E; }
+    .feed-item.final { border-color: rgba(210,250,0,.7); background: rgba(210,250,0,.08); }
+    .feed-item .who { font-size: 12px; font-weight: 700; color: #D2FA00; }
+    .feed-item.warn .who { color: #FF8A3D; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 4px 12px; border-radius: 9999px; font-weight: 700; font-size: 12px; white-space: nowrap; }
+    .badge-ready { background: #D2FA00; color: #092742; }
+    .badge-progress { background: #FF8A3D; color: #092742; }
+    .badge-sent { background: #FEFFFA; color: #092742; }
+    .nav-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 4px 0; color: rgba(254,255,250,.7); }
+    .nav-item.active { color: #D2FA00; }
+    .nav-item.active .material-symbols-outlined { font-variation-settings: 'FILL' 1; }
+    .spinner { width: 20px; height: 20px; border-radius: 50%; border: 3px solid rgba(254,255,250,.2); border-top-color: #D2FA00; animation: spin .8s linear infinite; flex-shrink: 0; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .screen { animation: screen-in .22s cubic-bezier(.2,0,0,1); }
+    @keyframes screen-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .hidden { display: none !important; }
+    #intro { position: fixed; inset: 0; z-index: 100; background: #092742; display: flex; align-items: center; justify-content: center; transition: opacity .5s ease; }
+    #intro video { width: 100%; height: 100%; object-fit: cover; }
+    #intro.fade { opacity: 0; pointer-events: none; }
+    #intro .skip { position: absolute; right: 16px; bottom: 24px; padding: 8px 16px; border-radius: 9999px; background: rgba(9,39,66,.6); border: 1px solid rgba(254,255,250,.35); color: #FEFFFA; font-weight: 700; font-size: 14px; backdrop-filter: blur(8px); }
+    @media print {
+      body, #app { background: #fff !important; color: #111 !important; }
+      .no-print, #bottom-nav, #intro, .screen:not([data-screen="review"]) { display: none !important; }
+      #pack { background: #fff !important; border: 1px solid #ccc !important; backdrop-filter: none !important; box-shadow: none !important; color: #111 !important; }
+      #pack * { color: #111 !important; }
+      #pack .field { border: none !important; background: none !important; padding: 0 !important; min-height: 0 !important; }
+    }
+  </style>
+</head>
+
+<body class="bg-dark-background text-dark-on-background font-body antialiased">
+
+<!-- ============ INTRO VIDEO (plays once per visit; hidden if public/intro.mp4 is missing) ============ -->
+<div id="intro" class="hidden" aria-hidden="true">
+  <video id="intro-video" muted playsinline preload="auto"></video>
+  <button type="button" id="intro-skip" class="skip">Skip</button>
+</div>
+
+<div id="app" class="relative min-h-screen w-full max-w-md mx-auto navy-glow-bg overflow-hidden">
+
+  <!-- ============ HOME ============ -->
+  <section data-screen="home" class="screen relative z-10 flex flex-col gap-gutter-xl px-page-margin pt-gutter-xl pb-28">
+    <header class="flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-lg glass flex items-center justify-center">
+          <svg viewBox="0 0 64 64" class="w-5 h-5 text-dark-primary" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M32 7L12 15v15c0 13.5 8.5 24.5 20 27 11.5-2.5 20-13.5 20-27V15L32 7z"></path><path d="M23 32l6.5 6.5L42 25"></path></svg>
+        </div>
+        <span class="font-title text-title-lg">ClaimMate</span>
+      </div>
+      <button type="button" data-go="help" aria-label="Help" class="w-11 h-11 rounded-full glass glass-hover inline-flex items-center justify-center">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">help</span>
+      </button>
+    </header>
+
+    <section class="flex flex-col gap-gutter-xs">
+      <p id="greeting-time" class="text-body-md text-dark-on-surface-variant">Hello</p>
+      <h1 id="greeting-name" class="font-display text-display-lg-mobile">Hi there</h1>
+      <p class="text-body-md text-dark-on-surface-variant">Take photos. A team of AI agents does the paperwork.</p>
+    </section>
+
+    <section class="flex flex-col gap-gutter-md">
+      <button type="button" id="start-claim" class="w-full p-gutter-xl rounded-lg bg-dark-primary glass-btn-primary text-dark-on-primary flex items-center justify-between gap-gutter-md text-left hover:opacity-90">
+        <span class="flex items-center gap-gutter-lg">
+          <span class="material-symbols-outlined text-headline-lg" aria-hidden="true">add_circle</span>
+          <span class="flex flex-col gap-gutter-xs">
+            <span class="font-title text-title-lg">Start a new claim</span>
+            <span class="text-body-md">Just 2 questions, then photos</span>
+          </span>
+        </span>
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </button>
+      <button type="button" data-emergency class="btn-emergency">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">emergency</span>
+        <span>Emergency help</span>
+      </button>
+    </section>
+
+    <section class="flex flex-col gap-gutter-md">
+      <h2 class="font-title text-title-md text-dark-on-surface-variant">Your claims</h2>
+      <div id="claims-list" class="flex flex-col gap-gutter-sm"></div>
+    </section>
+  </section>
+
+  <!-- ============ 2 QUESTIONS ============ -->
+  <section data-screen="questions" class="screen hidden relative z-10 min-h-screen flex flex-col justify-between px-page-margin py-gutter-xl">
+    <div class="flex flex-col gap-gutter-xl">
+      <header class="flex items-center justify-between">
+        <button type="button" id="q-back" aria-label="Go back" class="w-11 h-11 rounded-full glass glass-hover inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span></button>
+        <span id="q-counter" class="font-label text-label-md text-dark-on-surface-variant">Question 1 of 2</span>
+        <div class="w-11"></div>
+      </header>
+      <div class="steps" data-step="1"><i></i><i></i><i></i><i></i></div>
+      <div class="flex flex-col gap-gutter-sm pt-gutter-lg">
+        <h1 id="q-title" class="font-headline text-headline-lg text-balance"></h1>
+        <p id="q-helper" class="text-body-lg text-dark-on-surface-variant text-pretty"></p>
+      </div>
+      <div class="flex flex-col gap-gutter-md">
+        <button type="button" data-answer="yes" class="choice"><span class="font-title text-title-lg">Yes</span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+        <button type="button" data-answer="no" class="choice"><span class="font-title text-title-lg">No</span><span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></button>
+      </div>
+      <div id="q-busy" class="hidden p-gutter-lg rounded-lg glass flex items-center gap-gutter-md"><span class="spinner" aria-hidden="true"></span><span class="text-body-md">Opening your claim…</span></div>
+    </div>
+    <p class="text-body-md text-dark-on-surface-variant text-center pt-gutter-xl">General guidance, not legal advice.</p>
+  </section>
+
+  <!-- ============ AT THE SCENE ============ -->
+  <section data-screen="scene" class="screen hidden relative z-10 min-h-screen flex flex-col justify-between px-page-margin py-gutter-xl">
+    <div class="flex flex-col gap-gutter-xl">
+      <header class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <button type="button" data-go="home" aria-label="Go home" class="w-11 h-11 rounded-full glass glass-hover inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span></button>
+          <h1 class="font-headline text-headline-md">At the scene</h1>
+          <div class="w-11"></div>
+        </div>
+        <div class="steps" data-step="1"><i></i><i></i><i></i><i></i></div>
+        <p class="text-body-md text-dark-on-surface-variant">The Scene Agent's advice for right now</p>
+      </header>
+      <div id="scene-emergency" class="hidden p-gutter-lg rounded-lg bg-[#FF4D5E] text-white flex flex-col gap-gutter-md">
+        <p class="font-title text-title-lg">Someone is hurt. Get help first.</p>
+        <p class="text-body-md">Call 999 now. Come back to ClaimMate once everyone is safe.</p>
+        <a href="tel:999" class="inline-flex items-center justify-center gap-gutter-sm min-h-12 rounded-lg bg-white text-[#092742] font-label text-label-lg"><span class="material-symbols-outlined" aria-hidden="true">call</span>Call 999</a>
+      </div>
+      <!-- Tow truck (demo number) -->
+      <div id="tow-card" class="tow-card">
+        <div class="flex items-center gap-gutter-md">
+          <span class="material-symbols-outlined text-[32px] text-[#FF8A3D]" aria-hidden="true">car_crash</span>
+          <div class="flex flex-col">
+            <p class="font-title text-title-lg">Need a tow truck?</p>
+            <p class="text-body-md text-dark-on-surface-variant">Harare Rapid Tow <span class="demo-tag">DEMO NUMBER</span></p>
+          </div>
+        </div>
+        <p class="text-body-md">If your car is not safe to drive, call now. A message can take a long time to be read, so calling is faster.</p>
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <a href="tel:0770000000" data-callname="Harare Rapid Tow (demo)" class="btn-primary"><span class="material-symbols-outlined" aria-hidden="true">call</span>Call tow</a>
+          <a href="#" id="tow-sms" class="btn-secondary"><span class="material-symbols-outlined" aria-hidden="true">sms</span>Message</a>
+        </div>
+        <div class="flex items-center justify-between">
+          <button type="button" data-tow-done class="link-btn">Tow truck is coming</button>
+          <button type="button" data-tow-done class="link-btn">My car can still drive</button>
+        </div>
+      </div>
+      <div id="scene-warnings" class="flex flex-col gap-gutter-sm"></div>
+      <section class="flex flex-col gap-gutter-md">
+        <h2 class="font-title text-title-lg">Next steps</h2>
+        <ol id="scene-steps" class="flex flex-col gap-gutter-sm"></ol>
+      </section>
+      <section class="flex flex-col gap-gutter-md">
+        <h2 class="font-title text-title-lg">Photos to take</h2>
+        <div id="scene-photos" class="p-gutter-lg rounded-lg glass flex flex-col gap-gutter-sm"></div>
+      </section>
+    </div>
+    <footer class="pt-gutter-xl">
+      <button type="button" data-go="photos" class="btn-primary"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>Add photos</button>
+    </footer>
+  </section>
+
+  <!-- ============ PHOTOS ============ -->
+  <section data-screen="photos" class="screen hidden relative z-10 min-h-screen flex flex-col justify-between px-page-margin py-gutter-xl">
+    <div class="flex flex-col gap-gutter-xl">
+      <header class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <button type="button" data-go="home" aria-label="Go home" class="w-11 h-11 rounded-full glass glass-hover inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span></button>
+          <h1 class="font-headline text-headline-md">Your photos</h1>
+          <div class="w-11"></div>
+        </div>
+        <div class="steps" data-step="2"><i></i><i></i><i></i><i></i></div>
+        <p class="text-body-md text-dark-on-surface-variant">Step 2 of 4 · Add every photo you have. You don't need to label them. The agents work out what each one is.</p>
+      </header>
+
+      <div id="drop" class="drop flex flex-col items-center gap-gutter-md">
+        <span class="material-symbols-outlined text-[40px] text-dark-primary" aria-hidden="true">add_photo_alternate</span>
+        <p class="font-title text-title-md">Licences, number plates, police report, insurance discs, damage, quotations</p>
+        <div class="grid grid-cols-2 gap-gutter-sm w-full">
+          <button type="button" id="pick-camera" class="btn-secondary"><span class="material-symbols-outlined" aria-hidden="true">photo_camera</span>Take photo</button>
+          <button type="button" id="pick-files" class="btn-secondary"><span class="material-symbols-outlined" aria-hidden="true">photo_library</span>From gallery</button>
+        </div>
+        <p class="text-label-sm font-label text-dark-on-surface-variant">Saved your licence or other papers as a picture? Tap <b>From gallery</b>. On a laptop you can also drag photos here.</p>
+      </div>
+
+      <div id="upload-busy" class="hidden p-gutter-lg rounded-lg glass flex items-center gap-gutter-md"><span class="spinner" aria-hidden="true"></span><span class="text-body-md">Uploading…</span></div>
+
+      <section class="flex flex-col gap-gutter-md">
+        <h2 id="thumbs-title" class="font-title text-title-md text-dark-on-surface-variant">No photos yet</h2>
+        <div id="thumbs" class="grid grid-cols-3 gap-gutter-sm"></div>
+      </section>
+
+      <label class="flex flex-col gap-gutter-xs">
+        <span class="font-label text-label-md text-dark-on-surface-variant">Anything to add? (optional)</span>
+        <textarea id="note" rows="2" class="field" placeholder="e.g. I was stopped at a red light and the car behind hit me."></textarea>
+      </label>
+
+      <label class="flex items-center gap-gutter-md p-gutter-lg rounded-lg glass cursor-pointer">
+        <input id="assessment-toggle" type="checkbox" class="w-5 h-5 rounded border-dark-on-surface/40 bg-transparent text-[#D2FA00] focus:ring-[#D2FA00]">
+        <span class="text-body-md">My insurer will assess the car itself, so I don't need three quotations</span>
+      </label>
+    </div>
+    <footer class="pt-gutter-xl flex flex-col gap-gutter-md">
+      <button type="button" id="run-btn" class="btn-primary" disabled><span class="material-symbols-outlined" aria-hidden="true">smart_toy</span>Let the agents work</button>
+    </footer>
+    <input id="file-input" type="file" accept="image/jpeg,image/png,image/webp,image/heic,.jpg,.jpeg,.png,.webp,.heic" multiple class="hidden">
+    <input id="camera-input" type="file" accept="image/*" capture="environment" class="hidden">
+  </section>
+
+  <!-- ============ AGENTS AT WORK ============ -->
+  <section data-screen="agents" class="screen hidden relative z-10 min-h-screen flex flex-col justify-between px-page-margin py-gutter-xl">
+    <div class="flex flex-col gap-gutter-xl">
+      <header class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between">
+          <button type="button" data-go="photos" aria-label="Go back" class="w-11 h-11 rounded-full glass glass-hover inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span></button>
+          <h1 class="font-headline text-headline-md">Agents at work</h1>
+          <div class="w-11"></div>
+        </div>
+        <div class="steps" data-step="3"><i></i><i></i><i></i><i></i></div>
+        <p id="agents-sub" class="text-body-md text-dark-on-surface-variant">Step 3 of 4 · You can relax. Watch what each agent is doing.</p>
+      </header>
+
+      <div class="grid gap-gutter-xs" style="grid-template-columns:repeat(6,minmax(0,1fr))">
+        <div class="agent-chip" data-agent="Document Agent"><span class="material-symbols-outlined" aria-hidden="true">document_scanner</span>Reader</div>
+        <div class="agent-chip" data-agent="Case Agent"><span class="material-symbols-outlined" aria-hidden="true">join_inner</span>Matcher</div>
+        <div class="agent-chip" data-agent="Quote Agent"><span class="material-symbols-outlined" aria-hidden="true">request_quote</span>Quotes</div>
+        <div class="agent-chip" data-agent="Graph Agent"><span class="material-symbols-outlined" aria-hidden="true">hub</span>Graph</div>
+        <div class="agent-chip" data-agent="Checker"><span class="material-symbols-outlined" aria-hidden="true">fact_check</span>Checker</div>
+        <div class="agent-chip" data-agent="Claim Agent"><span class="material-symbols-outlined" aria-hidden="true">edit_document</span>Writer</div>
+      </div>
+
+      <ol id="feed" class="flex flex-col gap-gutter-sm" aria-live="polite"></ol>
+    </div>
+    <footer class="pt-gutter-xl flex flex-col gap-gutter-md">
+      <button type="button" id="to-review" class="btn-primary" disabled><span class="material-symbols-outlined" aria-hidden="true">assignment</span>See the claim pack</button>
+    </footer>
+  </section>
+
+  <!-- ============ REVIEW & APPROVE ============ -->
+  <section data-screen="review" class="screen hidden relative z-10 min-h-screen flex flex-col justify-between px-page-margin py-gutter-xl">
+    <div class="flex flex-col gap-gutter-xl">
+      <header class="flex flex-col gap-gutter-md no-print">
+        <div class="flex items-center justify-between">
+          <button type="button" data-go="agents" aria-label="Go back" class="w-11 h-11 rounded-full glass glass-hover inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span></button>
+          <h1 class="font-headline text-headline-md">Check and approve</h1>
+          <div class="w-11"></div>
+        </div>
+        <div class="steps" data-step="4"><i></i><i></i><i></i><i></i></div>
+        <p class="text-body-md text-dark-on-surface-variant">Step 4 of 4 · The agents filled this in. Fix anything that's wrong, then approve.</p>
+      </header>
+
+      <div id="missing-wrap" class="hidden flex flex-col gap-gutter-md no-print">
+        <div class="p-gutter-lg rounded-lg bg-[#FF8A3D] text-[#092742] flex items-start gap-gutter-md">
+          <span class="material-symbols-outlined text-title-lg shrink-0" aria-hidden="true">warning</span>
+          <span id="missing-text" class="font-title text-title-md"></span>
+        </div>
+        <div id="followups" class="flex flex-col gap-gutter-sm"></div>
+        <button type="button" data-go="photos" class="btn-secondary"><span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span>Add more photos</button>
+      </div>
+
+      <section id="decisions" class="p-gutter-lg rounded-lg glass flex flex-col gap-gutter-md no-print">
+        <h2 class="font-title text-title-lg flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-dark-primary" aria-hidden="true">smart_toy</span>What the agents decided</h2>
+        <div id="decision-list" class="flex flex-col gap-gutter-sm text-body-md"></div>
+      </section>
+
+      <section id="connections" class="hidden p-gutter-lg rounded-lg glass flex flex-col gap-gutter-md no-print">
+        <h2 class="font-title text-title-lg flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-dark-primary" aria-hidden="true">hub</span>Connections</h2>
+        <p class="text-body-md text-dark-on-surface-variant">How this claim links to people, cars, insurers and other claims. Stored in a Relate graph.</p>
+        <div id="graph-box" class="graph-box"></div>
+        <div id="graph-legend" class="graph-legend"></div>
+        <div id="connection-list" class="flex flex-col gap-gutter-sm text-body-md"></div>
+      </section>
+
+      <article id="pack" class="w-full p-gutter-xl rounded-lg glass flex flex-col gap-gutter-lg">
+        <header class="flex items-start justify-between gap-gutter-md">
+          <div class="flex flex-col gap-gutter-xs">
+            <span id="pack-id" class="font-mono text-mono-md text-dark-on-surface-variant"></span>
+            <h2 class="font-headline text-headline-md">Claim pack</h2>
+          </div>
+          <span id="pack-badge" role="status"></span>
+        </header>
+
+        <section class="flex flex-col gap-gutter-sm no-print">
+          <span class="font-label text-label-md text-dark-on-surface-variant">Claim from</span>
+          <button type="button" data-claimtype="own_insurer" class="option"><span class="font-title text-title-md">My own insurer</span><span class="material-symbols-outlined" aria-hidden="true">radio_button_unchecked</span></button>
+          <button type="button" data-claimtype="other_driver_insurer" class="option"><span class="font-title text-title-md">The other driver's insurer</span><span class="material-symbols-outlined" aria-hidden="true">radio_button_unchecked</span></button>
+        </section>
+
+        <div id="pack-fields" class="flex flex-col gap-gutter-lg"></div>
+
+        <label class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-dark-on-surface-variant">Accident description (written by the Claim Agent)</span>
+          <textarea id="f-description" data-path="description" rows="5" class="field"></textarea>
+        </label>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-dark-on-surface-variant">Repair quotations</span>
+          <p id="pack-quotes" class="text-body-md"></p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-dark-on-surface-variant">Damage</span>
+          <p id="pack-damage" class="text-body-md"></p>
+        </div>
+
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-md text-dark-on-surface-variant">Attachments (added to the PDF automatically)</span>
+          <div id="pack-attachments" class="grid grid-cols-3 gap-gutter-sm"></div>
+        </div>
+
+        <details class="no-print">
+          <summary class="font-label text-label-md text-dark-on-surface-variant cursor-pointer">Email to the insurer (drafted by the Claim Agent)</summary>
+          <p id="pack-email" class="text-body-md whitespace-pre-line pt-gutter-sm"></p>
+        </details>
+
+        <p class="text-label-sm font-label text-dark-on-surface-variant">Prepared with ClaimMate. General guidance, not legal advice.</p>
+      </article>
+    </div>
+    <footer class="flex flex-col gap-gutter-md pt-gutter-xl no-print">
+      <button type="button" id="save-btn" class="btn-secondary hidden"><span class="material-symbols-outlined" aria-hidden="true">save</span>Save my changes</button>
+      <button type="button" id="approve-btn" class="btn-primary"><span class="material-symbols-outlined" aria-hidden="true">send</span>Approve and send to insurer</button>
+      <button type="button" id="share-btn" class="btn-secondary"><span class="material-symbols-outlined" aria-hidden="true">share</span>Share claim (PDF with all photos)</button>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <button type="button" id="pdf-btn" class="btn-secondary"><span class="material-symbols-outlined" aria-hidden="true">picture_as_pdf</span>Save PDF</button>
+        <button type="button" id="rerun-btn" class="btn-secondary"><span class="material-symbols-outlined" aria-hidden="true">refresh</span>Run agents again</button>
+      </div>
+      <div id="sent-banner" class="hidden p-gutter-lg rounded-lg glass flex flex-col gap-gutter-sm">
+        <span class="font-title text-title-md text-dark-primary">Sent (demo)</span>
+        <span id="sent-text" class="text-body-md"></span>
+      </div>
+    </footer>
+  </section>
+
+  <!-- ============ HELP ============ -->
+  <section data-screen="help" class="screen hidden relative z-10 min-h-screen flex flex-col gap-gutter-xl px-page-margin py-gutter-xl pb-28">
+    <div class="flex items-center justify-between">
+      <button type="button" data-go="home" aria-label="Go home" class="w-11 h-11 rounded-full glass glass-hover inline-flex items-center justify-center"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">arrow_back</span></button>
+      <h1 class="font-headline text-headline-md">Help</h1>
+      <div class="w-11"></div>
+    </div>
+    <div class="p-gutter-xl rounded-lg glass flex flex-col gap-gutter-md text-body-lg">
+      <p class="font-title text-title-lg">How ClaimMate works</p>
+      <p>You: answer 2 questions and add photos. That's it.</p>
+      <p>Then a team of AI agents does the paperwork:</p>
+      <p>• <b>Scene Agent</b> tells you what to do at the accident.</p>
+      <p>• <b>Document Agent</b> works out what each photo is and reads it.</p>
+      <p>• <b>Case Agent</b> works out whose licence, car and insurance is whose.</p>
+      <p>• <b>Quote Agent</b> compares the repair quotations.</p>
+      <p>• <b>Checker</b> finds what's missing or doesn't add up.</p>
+      <p>• <b>Claim Agent</b> writes the description, the insurer email and messages to get missing items.</p>
+      <p>You check everything and approve. Nothing is sent without you.</p>
+      <p class="text-body-md text-dark-on-surface-variant">General guidance, not legal advice. In this demo, nothing is sent to a real insurer.</p>
+    </div>
+    <button type="button" id="replay-intro" class="btn-secondary"><span class="material-symbols-outlined" aria-hidden="true">play_circle</span>Replay intro video</button>
+    <button type="button" data-emergency class="btn-emergency"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">emergency</span><span>Emergency numbers</span></button>
+  </section>
+
+  <!-- ============ BOTTOM NAV ============ -->
+  <nav id="bottom-nav" aria-label="Bottom navigation" class="no-print fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-[#092742]/85 backdrop-blur-md border-t border-dark-on-surface/20 px-page-margin py-gutter-sm z-20">
+    <div class="grid grid-cols-3 items-center">
+      <button type="button" data-nav="home" class="nav-item"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">home</span><span class="font-label text-label-sm">Home</span></button>
+      <button type="button" data-nav="review" class="nav-item"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">folder_open</span><span class="font-label text-label-sm">Current claim</span></button>
+      <button type="button" data-nav="help" class="nav-item"><span class="material-symbols-outlined text-title-lg" aria-hidden="true">help</span><span class="font-label text-label-sm">Help</span></button>
+    </div>
+  </nav>
+
+  <!-- ============ EMERGENCY SHEET ============ -->
+  <div id="emergency-sheet" class="hidden fixed inset-0 z-30 bg-[#061B2E]/80 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-md bg-[#0F3150] border-t border-dark-on-surface/20 rounded-t-lg p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between">
+        <h2 class="font-headline text-headline-md">Emergency numbers</h2>
+        <button type="button" id="close-emergency" aria-label="Close" class="w-10 h-10 rounded-full glass inline-flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+      </div>
+      <div class="flex flex-col gap-gutter-sm">
+        <a href="tel:999" class="p-gutter-lg rounded-lg bg-[#FF4D5E] text-white flex items-center justify-between"><span class="font-title text-title-md">All emergencies</span><span class="font-mono text-mono-md">999</span></a>
+        <a href="tel:995" class="p-gutter-lg rounded-lg glass flex items-center justify-between"><span class="font-title text-title-md">Police</span><span class="font-mono text-mono-md">995</span></a>
+        <a href="tel:994" class="p-gutter-lg rounded-lg glass flex items-center justify-between"><span class="font-title text-title-md">Ambulance</span><span class="font-mono text-mono-md">994</span></a>
+        <a href="tel:112" class="p-gutter-lg rounded-lg glass flex items-center justify-between"><span class="font-title text-title-md">From Econet mobile</span><span class="font-mono text-mono-md">112</span></a>
+        <a href="tel:114" class="p-gutter-lg rounded-lg glass flex items-center justify-between"><span class="font-title text-title-md">From NetOne mobile</span><span class="font-mono text-mono-md">114</span></a>
+        <a href="tel:0770000000" data-callname="Harare Rapid Tow (demo)" class="p-gutter-lg rounded-lg glass flex items-center justify-between" style="border-color:rgba(255,138,61,.6)"><span class="font-title text-title-md">Tow truck <span class="demo-tag">DEMO</span></span><span class="font-mono text-mono-md">077 000 0000</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tow truck reminder (moved into photos / agents / review screens by app.js) -->
+  <div id="tow-reminder" class="tow-reminder hidden no-print" role="status">
+    <p class="font-title text-title-md flex items-center gap-gutter-sm"><span class="material-symbols-outlined" aria-hidden="true">notifications_active</span>Reminder: call a tow truck</p>
+    <p class="text-body-md">Messages can be slow. Call them so your car is moved safely.</p>
+    <div class="row">
+      <a href="tel:0770000000" data-callname="Harare Rapid Tow (demo)" class="call"><span class="material-symbols-outlined" aria-hidden="true">call</span>Call tow</a>
+      <button type="button" data-tow-done class="done">Done</button>
+    </div>
+  </div>
+
+  <!-- Call sheet: shown when this device can't make phone calls (e.g. a laptop) -->
+  <div id="call-sheet" class="hidden fixed inset-0 z-40 bg-[#061B2E]/80 backdrop-blur-sm flex items-end justify-center">
+    <div class="w-full max-w-md bg-[#0F3150] border-t border-dark-on-surface/20 rounded-t-lg p-gutter-xl flex flex-col gap-gutter-lg">
+      <div class="flex items-center justify-between">
+        <h2 id="call-name" class="font-headline text-headline-md">Call</h2>
+        <button type="button" id="close-call" aria-label="Close" class="w-10 h-10 rounded-full glass inline-flex items-center justify-center"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+      </div>
+      <p id="call-number" class="font-mono text-center" style="font-size:40px;font-weight:700;letter-spacing:.04em">999</p>
+      <p class="text-body-md text-dark-on-surface-variant text-center">This device can't make phone calls. Dial this number on your phone now.</p>
+      <div class="grid grid-cols-2 gap-gutter-sm">
+        <button type="button" id="copy-number" class="btn-secondary"><span class="material-symbols-outlined" aria-hidden="true">content_copy</span>Copy</button>
+        <a id="try-call" href="tel:999" class="btn-secondary"><span class="material-symbols-outlined" aria-hidden="true">call</span>Try anyway</a>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 z-40 max-w-sm px-gutter-lg py-gutter-md rounded-lg bg-[#FEFFFA] text-[#092742] text-body-md shadow-lg"></div>
+</div>
+<script src="/vendor/jspdf.umd.min.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
