@@ -330,6 +330,29 @@
     }
   }
 
+  // Judges and testers: fetch the FAKE sample photos from the server and add them like any other photos.
+  async function useSamples() {
+    var btn = $('#use-samples');
+    btn.disabled = true;
+    try {
+      var urls = await api('GET', '/api/samples');
+      if (!urls || !urls.length) { toast('No sample photos found.'); return; }
+      var files = [];
+      for (var i = 0; i < urls.length; i++) {
+        var r = await fetch(urls[i]);
+        if (!r.ok) continue;
+        var blob = await r.blob();
+        var name = decodeURIComponent(urls[i].split('/').pop());
+        files.push(new File([blob], name, { type: blob.type || 'image/jpeg' }));
+      }
+      await uploadPhotos(files);
+    } catch (e) {
+      toast(e.message || 'Could not load the sample photos.');
+    } finally {
+      btn.disabled = false;
+    }
+  }
+
   async function runAgents() {
     var btn = $('#run-btn');
     btn.disabled = true;
@@ -909,6 +932,7 @@
     ['dragleave', 'drop'].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove('over'); }); });
     drop.addEventListener('drop', function (e) { uploadPhotos(e.dataTransfer.files); });
     $('#run-btn').addEventListener('click', runAgents);
+    $('#use-samples').addEventListener('click', useSamples);
     $('#to-review').addEventListener('click', function () { show('review'); });
 
     $$('[data-claimtype]').forEach(function (b) { b.addEventListener('click', function () { changeType(b.dataset.claimtype); }); });

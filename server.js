@@ -84,6 +84,17 @@ setInterval(() => {
 app.get('/', (_req, res) => res.sendFile(path.resolve('public/index.html')));
 app.use(express.static(path.resolve('public')));
 
+// Sample photos (all FAKE, marked SPECIMEN) so judges can try ClaimMate with one tap.
+app.use('/sample-data', express.static(path.resolve('sample-data')));
+app.get('/api/samples', async (_req, res) => {
+  try {
+    const files = (await fs.readdir(path.resolve('sample-data'))).filter((f) => /\.(jpe?g|png|webp)$/i.test(f)).sort();
+    res.json(files.map((f) => '/sample-data/' + encodeURIComponent(f)));
+  } catch {
+    res.json([]);
+  }
+});
+
 const EXT = { 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/heic': '.heic', 'image/heif': '.heif' };
 const upload = multer({
   storage: multer.memoryStorage(),

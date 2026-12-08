@@ -74,6 +74,25 @@ function q(cypher, params = {}) {
   return conn.query(cypher, params).rows;
 }
 
+// ---------- sample claims ----------
+// Claims made with the FAKE photos in sample-data/ (the "Try with sample photos" button) are
+// marked sample: true. They never link to each other, so every judge who tries the samples
+// sees the same clean picture: their claim plus the DEMO history, and no "reused photo" noise.
+let sampleHashes = null;
+function getSampleHashes() {
+  if (sampleHashes) return sampleHashes;
+  sampleHashes = new Set();
+  try {
+    const dir = path.resolve('sample-data');
+    for (const f of fs.readdirSync(dir)) if (/\.(jpe?g|png|webp)$/i.test(f)) sampleHashes.add(fileHash(path.join(dir, f)));
+  } catch { /* no sample folder: nothing is a sample */ }
+  return sampleHashes;
+}
+export function isSampleCase(caseFile) {
+  const hashes = getSampleHashes();
+  return (caseFile.photos || []).some((p) => p.hash && hashes.has(p.hash));
+}
+
 // ---------- write one claim into the graph ----------
 function fileHash(filePath) {
   try { return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex'); } catch { return ''; }
@@ -117,6 +136,8 @@ export function syncCase(caseFile, { demo = false } = {}) {
   if (!conn) return null;
   const caseId = caseFile.caseId;
   const s = caseFile.scene || {};
+  fingerprintPhotos(caseFile);
+  const sample = !demo && isSampleCase(caseFile);
   conn.begin();
   try {
     q(`MATCH (c:Case {id: $caseId})
@@ -125,8 +146,8 @@ export function syncCase(caseFile, { demo = false } = {}) {
        DETACH DELETE c, ph, qt`, { caseId });
     q(`MATCH ()-[r:DROVE|INSURED_BY]->() WHERE r.caseId = $caseId DELETE r`, { caseId });
 
-    q(`CREATE (c:Case {id: $caseId, date: $date, place: $place, claimType: $claimType, status: $status, demo: $demo})`, {
-      caseId, date: clean(s.date), place: clean(s.location), claimType: clean(caseFile.claimType), status: clean(caseFile.status), demo,
+    q(`CREATE (c:Case {id: $caseId, date: $date, place: $place, claimType: $claimType, status: $status, demo: $demo, sample: $sample})`, {
+      caseId, date: clean(s.date), place: clean(s.location), claimType: clean(caseFile.claimType), status: clean(caseFile.status), demo, sample,
     });
 
     const meKey = addPerson(caseId, 'CLAIMANT', caseFile.me);
@@ -208,7 +229,7 @@ export function findConnections(caseId) {
   // 1. The other driver in earlier claims, and how often the police charged them.
   for (const r of q(`
     MATCH (c:Case {id: $caseId})-[:OTHER_PARTY]->(p:Person)<-[:CLAIMANT|OTHER_PARTY]-(k:Case)
-    WHERE k.id <> $caseId
+    WHERE k.id <> $caseId AND NOT coalesce(k.sample, false)
     OPTIONAL MATCH (k)-[:REPORTED_IN]->(:PoliceReport)-[ch:CHARGED]->(p)
     RETURN p.name AS name, p.key AS key, collect(DISTINCT k.id) AS cases, count(DISTINCT ch) AS charged`, { caseId })) {
     if (!r.cases.length) continue;
@@ -224,7 +245,7 @@ export function findConnections(caseId) {
   // 2. The other car in earlier claims (even with a different driver).
   for (const r of q(`
     MATCH (c:Case {id: $caseId})-[:INVOLVES {role: 'other'}]->(v:Vehicle)<-[:INVOLVES]-(k:Case)
-    WHERE k.id <> $caseId
+    WHERE k.id <> $caseId AND NOT coalesce(k.sample, false)
     RETURN coalesce(v.label, v.plate) AS plate, collect(DISTINCT k.id) AS cases`, { caseId })) {
     if (!r.cases.length) continue;
     out.push({ kind: 'repeat_vehicle', warn: false, text: `The other car, ${r.plate}, was in ${r.cases.length} earlier claim${r.cases.length === 1 ? '' : 's'} (${r.cases.join(', ')}).`, cases: r.cases });
@@ -233,7 +254,7 @@ export function findConnections(caseId) {
   // 3. Panel beaters: how often they quote and at what price.
   for (const r of q(`
     MATCH (c:Case {id: $caseId})-[:HAS_QUOTE]->(:Quote)-[:FROM]->(b:PanelBeater)<-[:FROM]-(q2:Quote)<-[:HAS_QUOTE]-(k:Case)
-    WHERE k.id <> $caseId
+    WHERE k.id <> $caseId AND NOT coalesce(k.sample, false)
     RETURN b.name AS beater, collect(DISTINCT k.id) AS cases, avg(q2.value) AS avgValue`, { caseId })) {
     if (!r.cases.length) continue;
     out.push({ kind: 'repeat_beater', warn: false, text: `${r.beater} has quoted on ${r.cases.length} earlier claim${r.cases.length === 1 ? '' : 's'} (average about US$${Math.round(r.avgValue).toLocaleString('en-US')}).`, cases: r.cases });
@@ -243,7 +264,7 @@ export function findConnections(caseId) {
   for (const r of q(`
     MATCH (c:Case {id: $caseId})-[:INVOLVES {role: 'other'}]->(v:Vehicle)<-[:INVOLVES]-(k:Case),
           (c)-[:HAS_QUOTE]->(:Quote)-[:FROM]->(b:PanelBeater)<-[:FROM]-(:Quote)<-[:HAS_QUOTE]-(k)
-    WHERE k.id <> $caseId
+    WHERE k.id <> $caseId AND NOT coalesce(k.sample, false)
     RETURN coalesce(v.label, v.plate) AS plate, b.name AS beater, collect(DISTINCT k.id) AS cases`, { caseId })) {
     if (r.cases.length < 2) continue;
     out.push({ kind: 'pattern', warn: true, text: `Pattern: car ${r.plate} and ${r.beater} appear together in ${r.cases.length} earlier claims. This is not proof of anything, but insurers check patterns like this, so expect questions.`, cases: r.cases });
@@ -254,7 +275,7 @@ export function findConnections(caseId) {
     MATCH (c:Case {id: $caseId})-[:HAS_PHOTO]->(ph:Photo)
     WHERE ph.hash <> ''
     MATCH (other:Photo {hash: ph.hash})<-[:HAS_PHOTO]-(k:Case)
-    WHERE k.id <> $caseId
+    WHERE k.id <> $caseId AND NOT coalesce(k.sample, false)
     RETURN ph.no AS no, collect(DISTINCT k.id) AS cases ORDER BY no`, { caseId })) {
     out.push({ kind: 'reused_photo', warn: true, text: `Photo ${r.no} is exactly the same file as a photo in ${r.cases.join(', ')}. Insurers reject reused photos, so take a new one if this was a mistake.`, cases: r.cases });
   }
@@ -316,7 +337,8 @@ export function caseGraph(caseId) {
   const res = conn.query(`
     MATCH (c:Case {id: $caseId})-[r1]->(n) WHERE NOT n:Photo
     OPTIONAL MATCH (n)-[r2]->(m) WHERE NOT m:Photo AND NOT m:Case
-    OPTIONAL MATCH (n)<-[r3]-(k:Case) WHERE k.id <> $caseId
+      AND (r2.caseId IS NULL OR r2.caseId = $caseId OR EXISTS { MATCH (kk:Case {id: r2.caseId}) WHERE NOT coalesce(kk.sample, false) })
+    OPTIONAL MATCH (n)<-[r3]-(k:Case) WHERE k.id <> $caseId AND NOT coalesce(k.sample, false)
     RETURN c, r1, n, r2, m, r3, k`, { caseId }).graph();
   const label = (node) => {
     const p = node.properties || {};
