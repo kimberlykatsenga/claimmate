@@ -3,6 +3,9 @@
 Built for the **Relate by Neo4j Hackathon 2026** (theme: *Context, Connected*).
 Started on 5 December 2026, inside the contest period.
 
+**▶ Demo video (1 min 27 s):** https://youtu.be/GnOQ0lo_AlY  
+**Live app:** https://claimmate-fd5i.onrender.com (free hosting: the first visit can take up to a minute to wake up; tap *Try with sample photos*)
+
 After a car accident in Zimbabwe, a driver has to collect licences, number plates, a police
 report (RRB/TAB number), insurance details and three repair quotations, then fill in claim
 forms and carry papers to insurers. It is slow and stressful, and mistakes delay payment.
