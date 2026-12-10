@@ -88,11 +88,19 @@
     video.onended = finish;
     video.onerror = function () { box.classList.add('hidden'); }; // no intro.mp4 yet: skip silently
     $('#intro-skip').onclick = finish;
+    var soundBtn = $('#intro-sound');
+    soundBtn.onclick = function () { video.muted = false; soundBtn.classList.add('hidden'); };
     video.src = '/intro.mp4';
     video.currentTime = 0;
     box.classList.remove('hidden');
+    // Replay button = the person tapped, so the browser allows sound. First visit starts muted.
+    video.muted = !force;
+    soundBtn.classList.toggle('hidden', !!force);
     var p = video.play();
-    if (p && p.catch) p.catch(function () { finish(); });
+    if (p && p.catch) p.catch(function () {
+      if (!video.muted) { video.muted = true; soundBtn.classList.remove('hidden'); video.play().catch(finish); }
+      else finish();
+    });
     setTimeout(finish, 15000); // safety net
   }
 
