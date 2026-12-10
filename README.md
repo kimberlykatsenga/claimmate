@@ -39,6 +39,8 @@ one connected graph, the agents can see:
 the Node.js server (`@relate/relate`), stores everything in one file
 (`data/claimmate-graph.rl`), and is queried with Cypher. No database server to run.
 
+**Relate mode: single file.** The saved graph is committed at `data/claimmate-graph.rl` (26 nodes, 41 links: the three fake DEMO claims), so judges can open it straight away. The app opens this same file when it starts and adds each new claim to it. A single file fits ClaimMate because the graph is the claim history itself: it must survive restarts, and one file is easy to ship, back up and inspect, with no database server to run.
+
 **Graph model** (`agents/graph.js`):
 
 ```

@@ -3,6 +3,7 @@ node_modules
 data/*.json
 data/*.tmp
 data/*.rl
+!data/claimmate-graph.rl
 data/*.rl-*
 data/uploads/
 stitch/_head.html
