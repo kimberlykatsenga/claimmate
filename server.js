@@ -248,7 +248,19 @@ app.post('/api/cases/:id/photos', (req, res, next) => {
 
       const dir = path.join(uploadDir, caseFile.caseId);
       await fs.mkdir(dir, { recursive: true });
+      // Skip any photo that is already in this claim (same picture added twice, e.g.
+      // "Try with sample photos" pressed twice). Photos are matched by their SHA-256 fingerprint.
+      const sha = (buf) => crypto.createHash('sha256').update(buf).digest('hex');
+      const have = new Set();
+      for (const p of caseFile.photos) {
+        if (!p.hash && p.path) { try { p.hash = sha(await fs.readFile(p.path)); } catch { /* file gone */ } }
+        if (p.hash) have.add(p.hash);
+      }
+      let duplicatesSkipped = 0;
       for (const file of req.files) {
+        const hash = sha(file.buffer);
+        if (have.has(hash)) { duplicatesSkipped++; continue; }
+        have.add(hash);
         const id = crypto.randomUUID();
         const filePath = path.join(dir, id + EXT[file.mimetype]);
         await fs.writeFile(filePath, file.buffer);
@@ -261,16 +273,35 @@ app.post('/api/cases/:id/photos', (req, res, next) => {
           docType: '',
           fields: {},
           problem: '',
+          hash,
         });
       }
       await saveCase(caseFile);
-      res.json(publicCase(caseFile));
+      res.json({ ...publicCase(caseFile), duplicatesSkipped });
       // Start reading the new photos straight away, quietly, while the driver adds more.
       readPhotosInBackground(caseFile, saveCase);
     } catch (error) {
       next(error);
     }
   });
+});
+
+// Remove one photo from the claim (e.g. one added by mistake). Photos are numbered again 1, 2, 3...
+app.delete('/api/cases/:id/photos/:photoId', async (req, res, next) => {
+  try {
+    const caseFile = getCase(req, res);
+    if (!caseFile) return;
+    if (caseFile.agentStatus === 'running') return res.status(409).json({ error: 'The agents are busy. Remove photos when they finish.' });
+    const i = (caseFile.photos || []).findIndex((p) => p.id === req.params.photoId);
+    if (i < 0) return res.status(404).json({ error: 'Photo not found.' });
+    const [gone] = caseFile.photos.splice(i, 1);
+    caseFile.photos.forEach((p, k) => { p.no = k + 1; });
+    if (gone.path) fs.unlink(gone.path).catch(() => {});
+    await saveCase(caseFile);
+    res.json(publicCase(caseFile));
+  } catch (error) {
+    next(error);
+  }
 });
 
 app.get('/api/cases/:id/photos/:photoId', (req, res) => {

@@ -253,6 +253,12 @@
       var label = p.status === 'waiting' ? 'New' : p.status === 'reading' ? 'Reading…' : p.status === 'error' ? 'Try again' : (DOC_LABEL[p.docType] || 'Read') + (p.status === 'unclear' ? ' ?' : '');
       t.appendChild(el('span', 'tag ' + p.status, label));
       if (p.problem) t.title = p.problem;
+      var x = el('button', 'remove');
+      x.type = 'button';
+      x.setAttribute('aria-label', 'Remove photo ' + p.no);
+      x.textContent = '✕';
+      x.addEventListener('click', function () { removePhoto(p); });
+      t.appendChild(x);
       wrap.appendChild(t);
     });
     // While the Document Agent reads photos in the background, check every 2 seconds so the tags update.
@@ -314,6 +320,16 @@
     return file.size <= 8 * 1024 * 1024 ? file : null;
   }
 
+  async function removePhoto(p) {
+    try {
+      state.caseFile = await api('DELETE', caseUrl('/photos/' + p.id));
+      renderPhotos();
+      toast('Photo ' + p.no + ' removed');
+    } catch (e) {
+      toast(e.message || 'Could not remove the photo.');
+    }
+  }
+
   async function uploadPhotos(fileList) {
     var files = Array.prototype.slice.call(fileList || []).filter(function (f) { return /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name || ''); });
     if (!files.length) { toast('Choose photos (image files).'); return; }
@@ -328,9 +344,14 @@
     try {
       var form = new FormData();
       files.forEach(function (f) { form.append('photos', f); });
-      state.caseFile = await api('POST', caseUrl('/photos'), form, true);
+      var res = await api('POST', caseUrl('/photos'), form, true);
+      var dup = res.duplicatesSkipped || 0;
+      delete res.duplicatesSkipped;
+      state.caseFile = res;
       renderPhotos();
-      toast(files.length + ' photo' + (files.length === 1 ? '' : 's') + ' added');
+      var added = files.length - dup;
+      if (!added) toast(dup === 1 ? 'That photo is already added.' : 'These photos are already added.');
+      else toast(added + ' photo' + (added === 1 ? '' : 's') + ' added' + (dup ? ' · ' + dup + ' already there, skipped' : ''));
     } catch (e) {
       toast(e.message);
     } finally {
